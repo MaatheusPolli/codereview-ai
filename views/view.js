@@ -1,3 +1,22 @@
+const SEVERITY_LEVELS = ['critical', 'medium', 'low'];
+
+/** Escapa texto para uso seguro em innerHTML (inclui aspas). */
+export function escapeHTML(text) {
+    if (text === null || text === undefined) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+/** Só aceita severidades conhecidas; qualquer outro valor vira 'low'. */
+export function sanitizeSeverity(value) {
+    const sev = String(value || '').toLowerCase();
+    return SEVERITY_LEVELS.includes(sev) ? sev : 'low';
+}
+
 export class View {
     constructor() {
         this.elements = {
@@ -24,6 +43,10 @@ export class View {
             settingsLanguageSelector: document.getElementById('settings-language-selector'),
             customContextEditor: document.getElementById('custom-context-editor'),
             saveSettingsBtn: document.getElementById('save-settings-btn'),
+            severitySettingsFields: document.getElementById('severity-settings-fields'),
+            saveSeveritySettingsBtn: document.getElementById('save-severity-settings-btn'),
+            resetSeveritySettingsBtn: document.getElementById('reset-severity-settings-btn'),
+            settingsStatus: document.getElementById('settings-status'),
             themeToggle: document.getElementById('theme-toggle')
         };
         this.currentResults = [];
@@ -246,8 +269,8 @@ export class View {
             div.className = 'history-item';
             div.innerHTML = `
                 <div class="history-info">
-                    <span class="history-filename">${item.filename}</span>
-                    <span class="history-meta">${item.language} • ${new Date(item.timestamp).toLocaleString()}</span>
+                    <span class="history-filename">${escapeHTML(item.filename)}</span>
+                    <span class="history-meta">${escapeHTML(item.language)} • ${new Date(item.timestamp).toLocaleString()}</span>
                 </div>
                 <div class="history-badges">
                     <span class="severity-badge critical">${item.issueCount.critical}</span>
@@ -278,6 +301,46 @@ export class View {
         this.elements.settingsLanguageSelector.addEventListener('change', (e) => {
             callback(e.target.value);
         });
+    }
+
+    setSeveritySettings(settings) {
+        const categories = ['Security', 'Bugs', 'Performance', 'Standards', 'Logic', 'Architecture', 'General'];
+        this.elements.severitySettingsFields.replaceChildren(...categories.map(category => {
+            const label = document.createElement('label');
+            label.className = 'severity-setting-row';
+            label.textContent = category;
+
+            const select = document.createElement('select');
+            select.name = `severity-${category}`;
+            select.dataset.category = category;
+            ['critical', 'medium', 'low'].forEach(severity => {
+                const option = document.createElement('option');
+                option.value = severity;
+                option.textContent = severity[0].toUpperCase() + severity.slice(1);
+                option.selected = settings[category] === severity;
+                select.appendChild(option);
+            });
+            label.appendChild(select);
+            return label;
+        }));
+    }
+
+    onSaveSeveritySettings(callback) {
+        this.elements.saveSeveritySettingsBtn.addEventListener('click', () => {
+            const settings = {};
+            this.elements.severitySettingsFields.querySelectorAll('select[data-category]').forEach(select => {
+                settings[select.dataset.category] = select.value;
+            });
+            callback(settings);
+        });
+    }
+
+    onResetSeveritySettings(callback) {
+        this.elements.resetSeveritySettingsBtn.addEventListener('click', callback);
+    }
+
+    showSettingsStatus(message) {
+        this.elements.settingsStatus.textContent = message;
     }
 
     setCustomContextValue(content) {
@@ -434,14 +497,17 @@ export class View {
 
         issues.forEach(issue => {
             const card = document.createElement('div');
-            card.className = `issue-card ${issue.severity || 'low'}`;
             
             // Safe access to properties to avoid 'undefined' on screen
-            const category = issue.category || 'Issue';
-            const severity = issue.severity || 'low';
-            const problem = issue.problem || 'Potential issue detected.';
+            // Toda saída da IA é não confiável: escapa tudo e valida a severidade
+            const category = escapeHTML(issue.category || 'Issue');
+            const severity = sanitizeSeverity(issue.severity);
+            const problem = escapeHTML(issue.problem || 'Potential issue detected.');
             const suggestion = issue.suggestion || '';
-            const line = issue.line || '?';
+            const lineNumber = Number.parseInt(issue.line, 10);
+            const line = Number.isFinite(lineNumber) ? lineNumber : '?';
+
+            card.className = `issue-card ${severity}`;
 
             const parsedSuggestion = this._parseMarkdown(suggestion);
             

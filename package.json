@@ -1,15 +1,20 @@
 {
-  "name": "webai-intro",
-  "version": "0.0.2",
+  "name": "codereview-ai",
+  "version": "0.1.0",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "start": "npx http-server ."
+    "start": "http-server . -a 127.0.0.1 -p 8080",
+    "test": "node --test tests/node/*.test.js",
+    "test:browser": "node tests/browser/run.js"
   },
   "keywords": [],
   "author": "Matheus Gasparotto Polli",
-  "license": "MIT",
-  "description": "",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Local browser code review with the Chrome Prompt API",
   "devDependencies": {
-    "http-server": "^14.1.1"
+    "fake-indexeddb": "^6.0.1",
+    "http-server": "^14.1.1",
+    "prismjs": "^1.30.0"
   }
 }

@@ -3,6 +3,17 @@
  * @license MIT 2025 Matheus Gasparotto Polli
  */
 
+/**
+ * Retorna a fábrica da Prompt API. Caminho principal: global `LanguageModel`.
+ * Fallback legado: `window.ai.languageModel` (removido em versões recentes do Chrome).
+ */
+export function getLanguageModelFactory(scope = globalThis) {
+    return scope.LanguageModel || scope.ai?.languageModel || null;
+}
+
+/** Limite de caracteres por revisão (evita estourar a janela de contexto do Gemini Nano). */
+export const MAX_INPUT_CHARS = 60000;
+
 export class AIService {
     constructor() {
         this.session = null;
@@ -11,11 +22,10 @@ export class AIService {
 
     async checkRequirements() {
         const errors = [];
-        // @ts-ignore
-        const isChrome = !!window.chrome;
+        const isChrome = !!globalThis.chrome;
         if (!isChrome) errors.push("⚠️ Este recurso só funciona no Google Chrome (versão recente).");
 
-        const modelFactory = window.ai?.languageModel || self.LanguageModel;
+        const modelFactory = getLanguageModelFactory();
         if (!modelFactory) {
             errors.push("⚠️ APIs nativas de IA inativas. Ative as flags no chrome://flags/.");
             return errors;
@@ -65,7 +75,8 @@ export class AIService {
             for (let i = 0; i < lines.length; i += (chunkSize - overlap)) {
                 const chunk = lines.slice(i, i + chunkSize).join('\n');
                 
-                const modelFactory = window.ai?.languageModel || self.LanguageModel;
+                const modelFactory = getLanguageModelFactory();
+                if (!modelFactory) throw new Error('Prompt API (LanguageModel) indisponível.');
                 const session = await modelFactory.create({ 
                     systemPrompt,
                     expectedOutputLanguage: 'en'
@@ -73,22 +84,23 @@ export class AIService {
 
                 const reviewPrompt = `LANGUAGE/CONTEXT: ${language}\nCOMPANY RULES:\n${contextFileContent}\n\nCODE TO REVIEW:\n${chunk}\n\nReview the code and return ONLY the JSON array:`;
                 
-                const result = await session.prompt(reviewPrompt, { signal: this.abortController.signal });
-                const issues = this._extractJSON(result);
-                
-                if (Array.isArray(issues)) {
-                    allIssues.push(...this._normalizeIssues(issues));
+                try {
+                    const result = await session.prompt(reviewPrompt, { signal: this.abortController.signal });
+                    const issues = this._extractJSON(result);
+                    if (!Array.isArray(issues)) throw new Error('A IA devolveu JSON inválido. Tente novamente.');
+                    allIssues.push(...this._normalizeIssues(issues).map(issue => ({
+                        ...issue,
+                        line: issue.line > 0 ? issue.line + i : issue.line
+                    })));
+                } finally {
+                    session.destroy();
                 }
-                
-                session.destroy();
                 if (lines.length <= chunkSize) break;
             }
 
             return this._deduplicate(allIssues);
         } catch (error) {
-            if (error.name === 'AbortError') return [];
-            console.error("AI Review failed:", error);
-            return [];
+            throw error;
         }
     }
 

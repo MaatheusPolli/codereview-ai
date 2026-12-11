@@ -7,7 +7,11 @@ export class LanguageDetectorService {
             'ts': 'javascript',
             'sql': 'sql',
             'xml': 'xml',
-            'config': 'xml'
+            'config': 'xml',
+            'py': 'python',
+            'pyw': 'python',
+            'go': 'go',
+            'rs': 'rust'
         };
     }
 
@@ -29,6 +33,18 @@ export class LanguageDetectorService {
             return 'sql';
         }
         
+        if (/\b(def|class|import|from|async|await)\b[\s\S]*:/.test(snippet) || /^\s*#!.*\bpython\b/im.test(snippet)) {
+            return 'python';
+        }
+
+        if (/\b(package\s+\w+|func\s+\w+|go\s+func|defer\s+\w+)/.test(snippet)) {
+            return 'go';
+        }
+
+        if (/\b(fn\s+\w+|impl\s+\w+|struct\s+\w+|let\s+mut\b|use\s+std::)/.test(snippet)) {
+            return 'rust';
+        }
+
         if (/\b(const|let|var|function|async|await|import|export|=>)\b/.test(snippet)) {
             return 'javascript';
         }
@@ -39,11 +55,15 @@ export class LanguageDetectorService {
 
         // 3. Chrome Native Language Detection API (Horizon 1 - fallback)
         // Note: This is mainly for natural languages, but we use it as an extra signal
-        const detectorFactory = window.ai?.languageDetector || self.LanguageDetector;
+        // Caminho principal: global LanguageDetector; fallback legado: window.ai.languageDetector
+        const detectorFactory = globalThis.LanguageDetector || globalThis.ai?.languageDetector || null;
         if (detectorFactory) {
             try {
-                const capabilities = await detectorFactory.capabilities();
-                if (capabilities.available !== 'no') {
+                // availability() é a API atual; capabilities() só como fallback legado
+                const status = typeof detectorFactory.availability === 'function'
+                    ? await detectorFactory.availability()
+                    : (await detectorFactory.capabilities())?.available;
+                if (status && status !== 'no' && status !== 'unavailable') {
                     const detector = await detectorFactory.create();
                     const results = await detector.detect(content.slice(0, 1000));
                     if (results.length > 0) {

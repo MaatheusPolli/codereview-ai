@@ -5,7 +5,10 @@ export class ContextService {
             'pascal': 'context/pascal.md',
             'javascript': 'context/javascript.md',
             'sql': 'context/sql.md',
-            'xml': 'context/xml.md'
+            'xml': 'context/xml.md',
+            'python': 'context/python.md',
+            'go': 'context/go.md',
+            'rust': 'context/rust.md'
         };
     }
 

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Prompt API availability</title>
+<pre id="result">RUNNING</pre>
+<script>
+document.getElementById('result').textContent = JSON.stringify({api: typeof LanguageModel, ua: navigator.userAgent});
+(async () => {
+    const result = document.getElementById('result');
+    try {
+        result.textContent = JSON.stringify({
+            userAgent: navigator.userAgent,
+            api: typeof LanguageModel,
+            availability: typeof LanguageModel === 'undefined' ? null : await Promise.race([
+                LanguageModel.availability(),
+                new Promise(resolve => setTimeout(() => resolve('timeout'), 5000))
+            ])
+        });
+    } catch (error) {
+        result.textContent = JSON.stringify({ api: typeof LanguageModel, error: error.message });
+    }
+})();
+</script>
+</html>

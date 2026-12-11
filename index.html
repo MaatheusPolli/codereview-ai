@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="style.css">
     <!-- Prism.js for syntax highlighting -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="vendor/prism/themes/prism-tomorrow.min.css" rel="stylesheet" />
 </head>
 
 <body>
@@ -40,6 +40,9 @@
                         <option value="pascal">Pascal / Delphi</option>
                         <option value="sql">SQL</option>
                         <option value="xml">XML / Config</option>
+                        <option value="python">Python</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
                     </select>
 
                     <button type="button" class="btn btn-primary" id="review-button">
@@ -67,7 +70,7 @@
                         <h2>Issues Found</h2>
                         <div class="export-actions">
                             <button id="export-btn" class="btn" disabled>💾 Export .md</button>
-                            <button id="export-pdf-btn" class="btn btn-secondary" disabled>📄 Export PDF</button>
+                            <button id="export-pdf-btn" class="btn btn-secondary" disabled>📄 Save as PDF</button>
                         </div>
                     </div>
                     <div class="filters-bar" id="filters-container" style="display: none;">
@@ -96,12 +99,27 @@
                         <h2>Custom Standards</h2>
                     </div>
                     <div class="settings-form">
+                        <section class="severity-settings" aria-labelledby="severity-settings-title">
+                            <h3 id="severity-settings-title">Severity preferences</h3>
+                            <p class="field-info">Choose how each review category should be prioritized. These preferences are stored only in this browser and apply to new reviews.</p>
+                            <div id="severity-settings-fields" class="severity-settings-fields"></div>
+                            <div class="settings-actions">
+                                <button id="save-severity-settings-btn" type="button" class="btn btn-primary">Save severity preferences</button>
+                                <button id="reset-severity-settings-btn" type="button" class="btn">Restore defaults</button>
+                            </div>
+                        </section>
+
+                        <div id="settings-status" class="settings-status" role="status" aria-live="polite"></div>
+
                         <label for="settings-language">Company Standards:</label>
                         <select id="settings-language-selector">
                             <option value="javascript">JavaScript / TypeScript</option>
                             <option value="pascal">Pascal / Delphi</option>
                             <option value="sql">SQL</option>
                             <option value="xml">XML / Config</option>
+                            <option value="python">Python</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
                         </select>
                         <p class="field-info">Edit the company standards for this language (Markdown):</p>
                         <textarea id="custom-context-editor" placeholder="Enter company rules here..."></textarea>
@@ -117,15 +135,14 @@
     </div>
 
     <!-- Prism.js Core -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-pascal.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
-
-    <!-- jsPDF for PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="vendor/prism/prism.js"></script>
+    <script src="vendor/prism/components/prism-pascal.min.js"></script>
+    <script src="vendor/prism/components/prism-javascript.min.js"></script>
+    <script src="vendor/prism/components/prism-typescript.min.js"></script>
+    <script src="vendor/prism/components/prism-sql.min.js"></script>
+    <script src="vendor/prism/components/prism-python.min.js"></script>
+    <script src="vendor/prism/components/prism-go.min.js"></script>
+    <script src="vendor/prism/components/prism-rust.min.js"></script>
 
     <script type="module" src="./index.js"></script>
 </body>

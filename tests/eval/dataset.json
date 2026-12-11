@@ -1,0 +1,38 @@
+{
+  "description": "Conjunto fixo de trechos com problemas conhecidos. Cada item esperado e (categoria, linha aproximada). Usado para medir recall por categoria.",
+  "cases": [
+    {
+      "file": "examples/delphi_bad.pas",
+      "language": "pascal",
+      "expected": [
+        { "category": "Logic", "line": 25 },
+        { "category": "Standards", "line": 13 }
+      ]
+    },
+    {
+      "file": "examples/javascript_bad.js",
+      "language": "javascript",
+      "expected": [
+        { "category": "Standards", "line": 5 },
+        { "category": "Security", "line": 23 },
+        { "category": "Performance", "line": 21 }
+      ]
+    },
+    {
+      "file": "examples/sql_bad.sql",
+      "language": "sql",
+      "expected": [
+        { "category": "Security", "line": 6 },
+        { "category": "Performance", "line": 9 }
+      ]
+    },
+    {
+      "file": "examples/xml_bad.xml",
+      "language": "xml",
+      "expected": [
+        { "category": "Security", "line": 7 },
+        { "category": "Security", "line": 12 }
+      ]
+    }
+  ]
+}
